@@ -12,13 +12,4 @@
 
 Откройте `index.html` в браузере.
 
-## Публикация
-
-Поместите содержимое этой папки в корень репозитория, сохранив каталог fonts. Сборка и сервер приложения не нужны.
-
-- GitHub Pages — Settings → Pages → Deploy from a branch → main → / (root) → Save.
-- GitVerse Pages — используйте встроенную публикацию статического сайта из корня ветки main. https://gitverse.ru/docs/pages/overview/
-
-Отправьте игрокам адрес опубликованной страницы. Проверьте его без входа в аккаунт.
-
 Шрифт Press Start 2P распространяется по SIL Open Font License, текст в fonts/LICENSE.

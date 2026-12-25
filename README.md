@@ -6,7 +6,7 @@
 
 **[🎁 Открыть подарок](https://sergoslav.github.io/raspakovka/)**
 
-[![Стартовый экран игры «Распаковка» — красная коробка с золотым бантом среди заснеженных елей](screenshot.png)](https://sergoslav.github.io/raspakovka/)
+[![Стартовый экран игры «Распаковка» — красная коробка с золотым бантом среди заснеженных елей](raspakovka-start.png)](https://sergoslav.github.io/raspakovka/)
 
 ## Локальный запуск
 

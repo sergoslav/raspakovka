@@ -117,10 +117,12 @@ function frame(now){
     }
   }
   else if(!panel.open)phase=(phase+dt*speed*Math.min(.94,.54+depth*.045))%2
-  miss=Math.min(1,miss+dt*3)
-  if(miss===1)progressText.classList.remove("penalty")
+  if(miss<1){
+    miss=Math.min(1,miss+dt*3)
+    if(miss===1)progressText.classList.remove("penalty")
+  }
   position=1-Math.abs(1-phase)
-  needle.style.left=position*100+'%'
+  needle.style.transform='translateX('+position*100+'%)'
   snowfall(still?0:sceneTime)
   drawBox(sceneTime,still?1:opening,still?1:miss)
   requestAnimationFrame(frame)

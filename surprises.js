@@ -99,7 +99,8 @@ document.addEventListener('visibilitychange',()=>{last=performance.now()})
 function quiet(dt){
   elapsed+=dt
   idle+=dt
-  toast.hidden=elapsed>=toastUntil
+  const hideToast=elapsed>=toastUntil
+  if(toast.hidden!==hideToast)toast.hidden=hideToast
   if(idle>=30){
     won=true
     if(panel.open)panel.close()
@@ -112,8 +113,9 @@ function quiet(dt){
   box.style.opacity=1-fade
   panel.style.opacity=1-fade*.7
   sky.style.filter=fade?'brightness('+(1-fade*.55)+')':''
-  if(idle>=8){
-    hint.textContent=idle<15?'В коробке что-то шуршит…':idle<20?'Кажется, подарок проснулся.':'Кто кого распаковывает?'
-  }else if(hint.textContent!==instruction)hint.textContent=instruction
+  const message=idle<8?instruction:
+    idle<15?'В коробке что-то шуршит…':
+    idle<20?'Кажется, подарок проснулся.':'Кто кого распаковывает?'
+  if(hint.textContent!==message)hint.textContent=message
   return 1-fade
 }

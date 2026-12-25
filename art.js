@@ -13,7 +13,7 @@ function star(c,x,y,r,color){
   rect(c,x,y-r,1,2*r+1,color)
   if(r>2) rect(c,x-1,y-1,3,3,color)
 }
-let flakes=[]
+let flakes=[],lastSnowTime
 function landscape(){
   let seed=138
   function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -78,14 +78,18 @@ function landscape(){
   glow.addColorStop(0,'#ffb946bb')
   glow.addColorStop(1,'#ff9b4500')
   rect(c,0,0,w,h,glow)
+  lastSnowTime=undefined
   flakes=Array.from({length:Math.round(w*.45)},()=>[rand()*w,rand()*h,rand()*12+5,rand()<.18?2:1])
 }
 new ResizeObserver(landscape).observe(main)
 function snowfall(time){
+  if(time===lastSnowTime)return
+  lastSnowTime=time
   const c=snow.getContext('2d')
   c.clearRect(0,0,snow.width,300)
+  c.fillStyle='#fffaffaa'
   for(const [x,y,v,s] of flakes)
-    rect(c,x+6*Math.sin(time+y),(y+time*v)%300,s,s,'#fffaffaa')
+    c.fillRect(Math.round(x+6*Math.sin(time+y)),Math.round((y+time*v)%300),s,s)
 }
 const ink='#320e35',red='#ff3548',gold='#ffbb21',honey='#df6a13',lemon='#fff28b'
 function gift(c,lid){
@@ -140,20 +144,34 @@ function wrapping(points){
   return layer
 }
 let current=wrapping(layout(0)),previous=current
+let lastWrapping,lastOffset
+const radii=new Uint8Array(8)
 function drawBox(time,opening,miss){
+  const t=still?0:time
+  const offset=Math.round(2*Math.sin(t*2))
+  // During idle animation only the rounded pixel offset and star sizes change.
+  const resting=opening===1 && miss===1
+  let changed=!resting || current!==lastWrapping || offset!==lastOffset
+  for(let i=0;i<radii.length;i++){
+    const radius=Math.round(2+Math.sin(t*4+i))
+    if(radius!==radii[i])changed=true
+    radii[i]=radius
+  }
+  if(!changed)return
+  lastWrapping=resting?current:null
+  lastOffset=offset
   const c=box.getContext('2d')
   c.setTransform(4,0,0,4,0,0)
   c.clearRect(0,0,104,104)
   c.imageSmoothingEnabled=false
   rect(c,20,97,64,3,'#47308785')
   rect(c,28,95,48,6,'#47308785')
-  const t=still?0:time
-  for(let i=0;i<8;i++){
+  for(let i=0;i<radii.length;i++){
     const angle=i*Math.PI/4+.37
-    star(c,52+47*Math.cos(angle),52+46*Math.sin(angle),Math.round(2+Math.sin(t*4+i)),i%2?lemon:'white')
+    star(c,52+47*Math.cos(angle),52+46*Math.sin(angle),radii[i],i%2?lemon:'white')
   }
   c.save()
-  c.translate(52+Math.round(4*Math.sin(miss*19)*(1-miss)),52+Math.round(2*Math.sin(t*2)))
+  c.translate(52+Math.round(4*Math.sin(miss*19)*(1-miss)),52+offset)
   if(opening<1){
     c.save()
     c.globalAlpha=1-opening

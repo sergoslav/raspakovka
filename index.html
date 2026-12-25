@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рекурсия • Новогодняя игра</title>
+<style>
+@font-face{font-family:Pixel;src:url(fonts/press-start-2p-latin-400-normal.woff2)}
+@font-face{font-family:Pixel;src:url(fonts/press-start-2p-cyrillic-400-normal.woff2);unicode-range:U+0400-045F}
+*{box-sizing:border-box}
+body{margin:0;color:#fffae5;background:#101338;font-family:Pixel,monospace;text-align:center;user-select:none;touch-action:manipulation}
+main{position:relative;height:100svh;min-height:320px;overflow:hidden;isolation:isolate;container-type:size}
+canvas{image-rendering:pixelated;position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header{display:flex;justify-content:space-between;margin:clamp(18px,4cqh,44px) 5%;font-size:clamp(10px,1.55cqh,17px);text-shadow:2px 3px #100e35}
+b{color:#ffda69;font-weight:400}
+h1{position:absolute;top:15%;width:100%;margin:0;font:normal min(9cqw,7.3cqh) Pixel,monospace;text-shadow:0 .08em #ffa568,0 .16em #ab395e,0 .24em #201137}
+p{position:absolute;top:26%;width:100%;margin:0;padding:0 10px;font-size:min(3.15cqw,1.85cqh);line-height:1.75;color:#fff4cd;text-shadow:2px 2px #241341}
+#box{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(78cqw,39cqh);height:auto;cursor:pointer;z-index:0}
+section{position:absolute;top:70%;left:50%;transform:translateX(-50%);width:min(83cqw,49cqh,520px)}
+#track{position:relative;background:#160f38;border:3px solid #c5d5ff;box-shadow:0 0 0 4px #130e31,0 6px #100932;height:clamp(22px,3.8cqh,38px)}
+#zone,#mirror{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(120deg,#ffbf36 0 7px,#ffdb55 7px 14px);border-inline:3px solid #fff298}
+#needle{position:absolute;top:-9px;bottom:-9px;width:7px;transform:translateX(-50%);background:white;box-shadow:0 0 0 3px #140b2e}
+button{margin-top:4.4cqh;cursor:pointer;background:#ed3451;color:white;font:inherit;font-size:min(4cqw,2.25cqh);padding:2.1cqh 7%;border:0;box-shadow:inset 0 5px #ff8081,0 6px #a11544,0 0 0 4px #200f33,0 10px #200f33;text-shadow:2px 2px #ae1647}
+button:hover{background:#ff4860}
+button:active{transform:translateY(4px)}
+footer{margin-top:3.6cqh;font:600 clamp(14px,2.1cqh,20px) system-ui;color:#e0e6ff;text-shadow:1px 2px #161335}
+@media(max-aspect-ratio:3/4){h1{top:17%}header{font-size:2.6cqw}}
+@media(max-height:520px){header{margin:10px 4%}footer{font-size:12px;margin-top:4cqh}footer br{display:none}section{width:min(90cqw,350px)}button{font-size:12px}p{font-size:10px}#track{height:16px}}
+#progress{position:absolute;top:9%;left:0;width:100%;font-size:min(3cqw,1.55cqh);text-shadow:2px 2px #100e35}
+dialog{width:min(92vw,480px);padding:clamp(16px,5vh,38px) 12px;background:#1f184f;color:#fff4cd;border:4px solid #ffda69;box-shadow:0 0 0 5px #160f38,0 12px #100932;font:600 clamp(15px,4vw,20px)/1.6 system-ui}
+dialog::backdrop{background:#090828bc}
+dialog strong{display:block;color:#ffda69;font:normal min(5vw,21px) Pixel,monospace;margin-bottom:1em}
+dialog button{font:normal min(4vw,16px) Pixel,monospace;padding:16px;margin:18px 0 10px}
+
+#status.intro{top:24.5%;line-height:1.55}
+#progress.penalty b{color:#ff8797}
+#progress{white-space:nowrap}
+#progress>*{display:inline-block;width:1em}
+#progress .colon{margin-right:.5em}
+#progress .moving{color:#ff9daf;box-shadow:0 .2em #ff9daf}
+#toast{position:absolute;top:64%;width:max-content;max-width:95%;left:50%;transform:translateX(-50%);background:#130f36;color:#ffda69;padding:4px 10px;font:700 min(3.6cqw,2.1cqh) system-ui}
+.copy{white-space:pre-line}
+dialog strong{line-height:1.45}
+dialog button{font-size:min(3.5vw,14px);line-height:1.45}
+dialog canvas,dialog .other{display:none}
+.quantum .other{display:inline-block}
+.terminal{background:#0b1524;color:#67ffc8;border-color:#54dcae}
+.terminal .copy{text-align:left;white-space:pre-wrap;font:600 clamp(13px,3.8vw,17px)/1.6 monospace;overflow-wrap:anywhere}
+.fractal canvas{display:block;position:static;width:60%;height:auto;margin:0 auto 10px}
+.victory{background:#121137f2;border-color:#ffda69}
+.victory strong{font-size:min(8vw,38px);text-shadow:0 4px #b33a54}
+.victory::backdrop{background:#09082840}
+.won>:not(canvas),.won #box{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .zeno button{animation:approach 2.8s steps(6)}
+  .fractal canvas{animation:zoom 3s ease-in-out infinite alternate}
+  @keyframes approach{0%{translate:-60px}50%{translate:-30px}75%{translate:-15px}100%{translate:0}}
+  @keyframes zoom{to{transform:scale(1.12)}}
+}
+
+header{align-items:center;margin-top:calc(clamp(18px,4cqh,44px) - 12px)}
+button.share{padding:5px 8px;margin:0;font:700 clamp(11px,1.9cqh,16px)/1.2 system-ui;background:#191745;color:#e3ddff;border:1px solid #8781ce;border-radius:6px;box-shadow:none;text-shadow:none}
+button.share:hover{background:#463680}
+dialog .share{display:none}
+.victory .share{display:block;margin:10px auto 0}
+.shareNote{font:600 14px/1.35 system-ui;color:#fff4cd}
+main .shareNote:not(:empty){position:absolute;z-index:2;top:10%;left:50%;transform:translateX(-50%);background:#130f36;padding:8px;width:min(92%,420px)}
+.shareNote textarea{width:100%;font:16px system-ui;user-select:text}
+@media(max-height:520px){header{margin-top:0}#progress{top:9.5%}}
+@media(max-width:360px){button.share{padding:5px 3px;font-size:11px}}
+
+.experiment{display:none;position:relative;width:210px;height:106px;margin:0 auto 12px}
+:is(.quantum,.cat,.abduction) .experiment{display:block}
+.experiment canvas{display:block;position:absolute;z-index:auto;width:80px;height:80px;top:24px;left:8px}
+.experiment .second{left:auto;right:8px}
+.experiment svg{display:none;position:absolute;left:50%;translate:-50% 0;top:0;width:112px}
+.cat .second,.abduction .first{display:none}
+.cat .first{left:95px;top:44px;width:62px;height:62px}
+.cat .kitten{display:block;left:42%}
+.abduction .saucer{display:block}
+.abduction .second{right:80px;top:54px;width:50px;height:50px}
+@media(prefers-reduced-motion:no-preference){
+ .cat .kitten{animation:peek .55s steps(7)}
+ .cat .first{animation:snatch .7s steps(9)}
+ .abduction .second{animation:beam 1.6s ease-in infinite}
+ .abduction .saucer{animation:peek .4s reverse}
+ @keyframes peek{from{transform:translateY(25px) scale(.3)}}
+ @keyframes snatch{from{transform:translateX(-84px) rotate(-35deg)}}
+ @keyframes beam{0%,20%{transform:translate(56px,0)}45%{transform:translate(0,0)}90%,100%{transform:translateY(-46px) scale(0)}}
+}
+#clock,.waiting button{display:none}
+.waiting #clock{display:block;width:min(34vw,30vh,144px);margin:0 auto 16px}
+.waiting .hand{transform-origin:50px 50px;animation:tick 1s steps(20) forwards}
+@keyframes tick{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.waiting .hand{animation:none}}
+
+.hallway{display:none;position:relative;margin:0 auto 18px;font:normal min(3.4vw,16px) Pixel,monospace}
+.hotel .hallway{display:flex}
+.hallway span{width:16.6667%;padding:12px 0 42px;background:#423178;border:3px solid #130e34;box-shadow:inset 0 0 0 2px #8977cf}
+.hallway canvas,.hallway b{display:block;position:absolute;z-index:auto;inset:auto auto 4px 0; width:16.6667%;height:34px;object-fit:contain;transform:translateX(calc(var(--parcel)*100%))}
+.hallway b{transform:translateX(calc(var(--you)*100%));line-height:34px;background:#110d37}
+.bus .hallway span:nth-child(odd){background:#28656d;box-shadow:inset 0 0 0 2px #59cbba}
+@media(prefers-reduced-motion:no-preference){
+ .hallway canvas,.hallway b{transition:transform .55s steps(12)}
+}
+</style>
+<main>
+<canvas id="sky"></canvas>
+<canvas id="lights"></canvas>
+<canvas id="snow"></canvas>
+<header><span>Глубина <b id="depth">00</b></span><button class="share">Поделиться</button><span>Подарков <b>0</b></span></header>
+<div role="status" class="shareNote"></div>
+<div id="progress" role="status"></div>
+<h1>Рекурсия</h1>
+<p aria-live="polite" id="status" class="intro">Тут можно выиграть!<br>Честно-честно!</p>
+<canvas id="box" width="416" height="416" aria-hidden="true"></canvas>
+<div id="toast" hidden></div>
+<section>
+<div id="track"><div id="zone"></div><div id="mirror" hidden></div><div id="needle"></div></div>
+<button>Распаковать</button>
+<footer id="hint">Попади в жёлтую зону <br>кликом или пробелом</footer>
+</section>
+</main>
+<dialog aria-labelledby="congrats" aria-describedby="description">
+  <strong id="congrats"></strong>
+  <canvas width="192" height="128"></canvas>
+  <svg id="clock" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="#100e35" stroke="#ffda69" stroke-width="5"/>
+    <circle cx="50" cy="50" r="37" fill="none" stroke="#fff4cd" stroke-width="7" pathLength="120" stroke-dasharray="2 8"/>
+    <path stroke="#fff4cd" stroke-width="6" d="M50 50H29"/>
+    <path class="hand" stroke="#ff4860" stroke-width="4" d="M50 59V19"/>
+    <circle cx="50" cy="50" r="5" fill="#ffda69"/>
+  </svg>
+  <div class="hallway" aria-hidden="true">
+    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+    <b>ТЫ</b><canvas width="104" height="104"></canvas>
+  </div>
+  <div class="experiment" aria-hidden="true">
+    <svg class="kitten" viewBox="0 0 56 50" shape-rendering="crispEdges">
+      <path fill="#ff9e38" d="M6 2h5v4h5v5h21V6h5V2h5v14h4v18h-6v5H10v-5H3V16h3z"/>
+      <path fill="#ffca73" d="M9 10h4v5H9zm31 0h4v5h-4zM15 27h22v10H15z"/>
+      <path stroke="#b94d29" stroke-width="3" d="M21 11v5m5-5v7m5-7v5"/>
+      <path stroke="#341433" stroke-width="3" fill="none" d="M12 24v-4h6v4m15 0v-4h6v4M23 27h6M1 27h9m33 0h10M1 32h9m33 0h10"/>
+    </svg>
+    <svg class="saucer" viewBox="0 0 56 52" shape-rendering="crispEdges">
+      <path fill="#57ffc85c" d="M21 16h14l14 36H7z"/>
+      <path fill="#69efff" d="M15 14V7h5V3h16v4h5v7z"/>
+      <path fill="#79e64d" d="M20 14V8h4V6h8v2h4v6z"/>
+      <path stroke="#1b1855" stroke-width="3" d="M25 9v3m6-3v3"/>
+      <path fill="#a68aff" d="M3 16h7v-4h36v4h7v4h-7v3H10v-3H3z"/>
+      <path stroke="#fff478" stroke-width="3" d="M12 17h4m6 0h4m5 0h4m5 0h4"/>
+    </svg>
+    <canvas class="first" width="104" height="104"></canvas>
+    <canvas class="second" width="104" height="104"></canvas>
+  </div>
+  <div class="copy" aria-live="polite" id="description"></div>
+  <button autofocus></button>
+  <button class="other">В правом</button>
+  <button class="share">Поделиться</button>
+  <div role="status" class="shareNote"></div>
+</dialog>
+<script src="math.js"></script>
+<script src="art.js"></script>
+<script src="surprises.js"></script>
+<script src="game.js"></script>
+<script src="share.js"></script>
+</html>

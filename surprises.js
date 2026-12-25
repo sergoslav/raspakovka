@@ -27,6 +27,7 @@ function showCard([title,body,label,,kind='']){
   if(kind==='hotel')moveGuests(1,2)
   if(kind==='fractal')mandelbrot(panel.querySelector('canvas'))
   panel.showModal()
+  if(!won)sounds.card()
 }
 const hallway=panel.querySelector('.hallway')
 function moveGuests(you,parcel){

@@ -103,12 +103,25 @@ main .shareNote:not(:empty){position:absolute;z-index:2;top:10%;left:50%;transfo
 @media(prefers-reduced-motion:no-preference){
  .hallway canvas,.hallway b{transition:transform .55s steps(12)}
 }
+header .controls{display:flex;gap:5px}
+#sound{display:grid;place-items:center;margin:0;padding:4px;width:30px;background:#191745;color:#ffda69;border:1px solid #8781ce;border-radius:6px;box-shadow:none}
+#sound:hover{background:#463680}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+@media(max-width:400px){header{margin-inline:2%;font-size:2.35cqw}}
 </style>
 <main>
 <canvas id="sky"></canvas>
 <canvas id="lights"></canvas>
 <canvas id="snow"></canvas>
-<header><span>Глубина <b id="depth">00</b></span><button class="share">Поделиться</button><span>Подарков <b>0</b></span></header>
+<header><span>Глубина <b id="depth">00</b></span><div class="controls">
+<button id="sound" aria-label="Звук" aria-pressed="true">
+<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
+<path d="M1 7h4l5-4v14l-5-4H1z"/>
+<g fill="none" stroke="currentColor" stroke-width="2">
+<path class="on" d="M12 7q3 3 0 6M15 4q6 6 0 12"/>
+<path class="off" d="M13 7l6 6m0-6-6 6"/>
+</g></svg></button>
+<button class="share">Поделиться</button></div><span>Подарков <b>0</b></span></header>
 <div role="status" class="shareNote"></div>
 <div id="progress" role="status"></div>
 <h1>Рекурсия</h1>
@@ -161,6 +174,7 @@ main .shareNote:not(:empty){position:absolute;z-index:2;top:10%;left:50%;transfo
 </dialog>
 <script src="math.js"></script>
 <script src="art.js"></script>
+<script src="sound.js"></script>
 <script src="surprises.js"></script>
 <script src="game.js"></script>
 <script src="share.js"></script>

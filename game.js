@@ -52,6 +52,7 @@ function unpack(){
   statusText.classList.remove('intro')
   const nearest=!mirror.hidden && position>.5 ? 1-center : center
   if(Math.abs(position-nearest)>width/2){
+    sounds.miss()
     if(++misses===10)award("Технический долг")
     if(score>0){
       updateScore(score-1)
@@ -61,6 +62,7 @@ function unpack(){
     statusText.textContent=position<nearest?'Левее цели. Ещё раз!':'Правее цели. Ещё раз!'
     return
   }
+  sounds.hit()
   opening=0
   depth++
   misses=0
@@ -91,7 +93,7 @@ main.addEventListener('click',event=>{
   if(!event.target.closest('button,.shareNote'))unpack()
 })
 document.addEventListener('keydown',event=>{
-  if(event.target.matches('.share,textarea,.other'))return
+  if(event.target.matches('#sound,.share,textarea,.other'))return
   if(event.code==='Space'){
     event.preventDefault()
     if(event.repeat)return

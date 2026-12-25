@@ -2,9 +2,9 @@ async function shareGame(button){
   const note=button.closest('main,dialog').querySelector('.shareNote')
   note.replaceChildren()
   const text=won
-    ? 'Я выиграл в «Рекурсию» и получил 0 подарков. А ты сможешь?'
-    : 'Рекурсия. Глубина — '+depth+'. Подарков — 0. Спорим, ты тоже ничего не получишь?'
-  const data={title:'Рекурсия',text,url:'https://sergoslav.github.io/recursion/'}
+    ? 'Я выиграл в «Распаковку» и получил 0 подарков. А ты сможешь?'
+    : 'Распаковка. Глубина — '+depth+'. Подарков — 0. Спорим, ты тоже ничего не получишь?'
+  const data={title:'Распаковка',text,url:'https://sergoslav.github.io/raspakovka/'}
   if(navigator.share){
     try{
       await navigator.share(data)
